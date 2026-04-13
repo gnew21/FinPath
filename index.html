@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinPath — Youth Financial Guidance Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0B0F1A;
+    --surface: #131825;
+    --surface-2: #1A2035;
+    --accent: #00D4AA;
+    --accent-dim: #00D4AA22;
+    --accent-glow: #00D4AA44;
+    --warm: #FF6B4A;
+    --warm-dim: #FF6B4A22;
+    --gold: #FFD166;
+    --gold-dim: #FFD16622;
+    --purple: #A78BFA;
+    --purple-dim: #A78BFA22;
+    --blue: #60A5FA;
+    --blue-dim: #60A5FA22;
+    --text: #E8ECF4;
+    --text-dim: #8892A8;
+    --border: #1E2740;
+    --radius: 16px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  .noise {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.15;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb-1 { width: 600px; height: 600px; background: var(--accent); top: -200px; right: -100px; }
+  .orb-2 { width: 400px; height: 400px; background: var(--warm); bottom: 20%; left: -100px; }
+  .orb-3 { width: 300px; height: 300px; background: var(--gold); bottom: -100px; right: 20%; }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  header {
+    padding: 48px 0 0;
+    text-align: center;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent-dim);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 6px 16px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    animation: fadeDown 0.8s ease both;
+  }
+  .badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse-dot 2s infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(42px, 7vw, 72px);
+    font-weight: 400;
+    line-height: 1.1;
+    margin-bottom: 20px;
+    animation: fadeDown 0.8s 0.1s ease both;
+  }
+  h1 em { font-style: italic; color: var(--accent); }
+
+  .subtitle {
+    font-size: 18px;
+    color: var(--text-dim);
+    max-width: 620px;
+    margin: 0 auto 48px;
+    font-weight: 300;
+    animation: fadeDown 0.8s 0.2s ease both;
+  }
+
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 64px;
+    animation: fadeDown 0.8s 0.3s ease both;
+  }
+  .stat {
+    background: var(--surface);
+    padding: 28px 24px;
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 36px;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .stat-label {
+    font-size: 13px;
+    color: var(--text-dim);
+    font-weight: 400;
+  }
+
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+
+  h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 400;
+    margin-bottom: 16px;
+    line-height: 1.2;
+  }
+
+  .section-desc {
+    color: var(--text-dim);
+    font-size: 16px;
+    max-width: 560px;
+    margin-bottom: 40px;
+    font-weight: 300;
+  }
+
+  /* PROBLEM */
+  .problem-section { padding: 0 0 64px; border-bottom: 1px solid var(--border); }
+
+  .problem-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .problem-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+  }
+  .problem-card .p-stat {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: var(--warm);
+    margin-bottom: 8px;
+  }
+  .problem-card .p-text {
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  /* GAPS */
+  .gaps-section { padding: 64px 0; border-bottom: 1px solid var(--border); }
+
+  .gaps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+  }
+
+  .gap-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px 28px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s ease;
+    cursor: default;
+  }
+  .gap-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px var(--accent-dim);
+  }
+  .gap-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .gap-card:nth-child(1)::before { background: var(--accent); }
+  .gap-card:nth-child(2)::before { background: var(--warm); }
+  .gap-card:nth-child(3)::before { background: var(--gold); }
+  .gap-card:nth-child(4)::before { background: var(--purple); }
+  .gap-card:nth-child(5)::before { background: var(--blue); }
+
+  .gap-number {
+    font-family: 'DM Serif Display', serif;
+    font-size: 48px;
+    position: absolute;
+    top: 20px; right: 24px;
+    opacity: 0.06;
+    line-height: 1;
+  }
+
+  .gap-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    margin-bottom: 20px;
+  }
+  .gap-card:nth-child(1) .gap-icon { background: var(--accent-dim); }
+  .gap-card:nth-child(2) .gap-icon { background: var(--warm-dim); }
+  .gap-card:nth-child(3) .gap-icon { background: var(--gold-dim); }
+  .gap-card:nth-child(4) .gap-icon { background: var(--purple-dim); }
+  .gap-card:nth-child(5) .gap-icon { background: var(--blue-dim); }
+
+  .gap-title { font-size: 18px; font-weight: 600; margin-bottom: 10px; }
+  .gap-desc { font-size: 14px; color: var(--text-dim); line-height: 1.7; margin-bottom: 16px; font-weight: 300; }
+
+  .gap-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .gap-tag {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 100px;
+    background: var(--surface-2);
+    color: var(--text-dim);
+    font-weight: 500;
+  }
+
+  /* AUDIENCE */
+  .audience-section { padding: 64px 0; border-bottom: 1px solid var(--border); }
+
+  .audience-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .audience-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    text-align: center;
+    transition: border-color 0.3s;
+  }
+  .audience-card:hover { border-color: var(--accent); }
+
+  .audience-emoji { font-size: 32px; margin-bottom: 12px; }
+  .audience-who { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+  .audience-detail { font-size: 13px; color: var(--text-dim); font-weight: 300; line-height: 1.6; }
+
+  /* REVENUE */
+  .revenue-section { padding: 64px 0; border-bottom: 1px solid var(--border); }
+
+  .revenue-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+
+  .rev-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    transition: border-color 0.3s;
+  }
+  .rev-card:hover { border-color: var(--accent); }
+
+  .rev-label { font-size: 12px; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; margin-bottom: 8px; }
+  .rev-title { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+  .rev-desc { font-size: 13px; color: var(--text-dim); line-height: 1.6; font-weight: 300; }
+
+  /* ROADMAP */
+  .roadmap-section { padding: 64px 0; }
+
+  .roadmap-track {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+  }
+
+  .roadmap-step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    position: relative;
+  }
+  .roadmap-step::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+  .roadmap-step:nth-child(1)::before { background: var(--accent); }
+  .roadmap-step:nth-child(2)::before { background: var(--gold); }
+  .roadmap-step:nth-child(3)::before { background: var(--warm); }
+  .roadmap-step:nth-child(4)::before { background: var(--purple); }
+
+  .rm-timeline { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 600; margin-bottom: 10px; }
+  .roadmap-step:nth-child(1) .rm-timeline { color: var(--accent); }
+  .roadmap-step:nth-child(2) .rm-timeline { color: var(--gold); }
+  .roadmap-step:nth-child(3) .rm-timeline { color: var(--warm); }
+  .roadmap-step:nth-child(4) .rm-timeline { color: var(--purple); }
+
+  .rm-title { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+  .rm-desc { font-size: 13px; color: var(--text-dim); line-height: 1.6; font-weight: 300; }
+
+  footer {
+    padding: 48px 0;
+    text-align: center;
+    border-top: 1px solid var(--border);
+    margin-top: 32px;
+  }
+  footer p { font-size: 13px; color: var(--text-dim); font-weight: 300; }
+  footer .tag { color: var(--accent); font-weight: 500; }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 768px) {
+    .problem-grid { grid-template-columns: 1fr; }
+    .audience-grid { grid-template-columns: 1fr; }
+    .stat-num { font-size: 28px; }
+    .gap-card { padding: 24px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="noise"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<div class="container">
+
+  <header>
+    <div class="badge">Venture Concept — Draft</div>
+    <h1>Youth Financial<br><em>Guidance</em> Platform</h1>
+    <p class="subtitle">Closing the trust and knowledge gap for young Australians navigating super, investing, and financial decisions — powered by AI, built on transparency.</p>
+  </header>
+
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-num">59%</div>
+      <div class="stat-label">of 18–40s say super doesn't feel like their money</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">46%</div>
+      <div class="stat-label">of Gen Z increased portfolio contributions recently</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">~50%</div>
+      <div class="stat-label">of Australians don't understand super basics</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">$4T+</div>
+      <div class="stat-label">total Australian superannuation pool</div>
+    </div>
+  </div>
+
+  <section class="problem-section">
+    <div class="section-label">The Problem</div>
+    <h2>Young Australians are investing more — but flying blind</h2>
+    <p class="section-desc">Gen Z is the most active new investor cohort in Australian history. But the tools and education available to them are either too generic, too salesy, or too confusing.</p>
+    <div class="problem-grid">
+      <div class="problem-card">
+        <div class="p-stat">56% don't understand</div>
+        <div class="p-text">what "super is a tax-effective investment" means — the single most important thing about super. They're leaving thousands on the table every year.</div>
+      </div>
+      <div class="problem-card">
+        <div class="p-stat">Zero integration</div>
+        <div class="p-text">Super, HECS, Medicare, tax returns, rental bonds, savings goals — all in different systems. No single tool connects them. Young people manage finances across 6+ disconnected portals.</div>
+      </div>
+      <div class="problem-card">
+        <div class="p-stat">Trust deficit</div>
+        <div class="p-text">Most financial guidance is thinly veiled product marketing. Young people know this. They trust TikTok creators over banks — not because creators are better, but because they seem more honest.</div>
+      </div>
+      <div class="problem-card">
+        <div class="p-stat">Education ≠ action</div>
+        <div class="p-text">Government financial literacy sites exist. Nobody under 30 uses them. The gap isn't knowledge — it's a tool that converts understanding into actual decisions and real financial actions.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="gaps-section">
+    <div class="section-label">Market Opportunities</div>
+    <h2>Five underserved problems worth solving</h2>
+    <p class="section-desc">Each gap represents a validated pain point where existing solutions fall short — and where a trust-first platform can win.</p>
+    <div class="gaps-grid">
+      <div class="gap-card">
+        <div class="gap-number">01</div>
+        <div class="gap-icon">🏦</div>
+        <div class="gap-title">Super Made Real</div>
+        <div class="gap-desc">Consolidate accounts, compare funds by actual performance, explain fees in plain language, and walk through the First Home Super Saver Scheme. Turn super from an abstract concept into an active tool.</div>
+        <div class="gap-tags">
+          <span class="gap-tag">High demand</span>
+          <span class="gap-tag">Referral revenue</span>
+          <span class="gap-tag">Clear wedge</span>
+        </div>
+      </div>
+      <div class="gap-card">
+        <div class="gap-number">02</div>
+        <div class="gap-icon">📊</div>
+        <div class="gap-title">Australian-First Micro-Investing</div>
+        <div class="gap-desc">Connect young Australians to ASX opportunities, ethical local companies, and fractional property — with AI explaining each decision. Fill the gap generic apps don't cover with a local-first lens.</div>
+        <div class="gap-tags">
+          <span class="gap-tag">Growing market</span>
+          <span class="gap-tag">Subscription model</span>
+          <span class="gap-tag">ESG angle</span>
+        </div>
+      </div>
+      <div class="gap-card">
+        <div class="gap-number">03</div>
+        <div class="gap-icon">🧩</div>
+        <div class="gap-title">Financial Operating System</div>
+        <div class="gap-desc">One AI-powered dashboard connecting super, HECS, tax, rent, and savings. Flags unnecessary fees, optimises HECS repayment, tracks deadlines. The single app young Australians don't have yet.</div>
+        <div class="gap-tags">
+          <span class="gap-tag">Daily utility</span>
+          <span class="gap-tag">SaaS pricing</span>
+          <span class="gap-tag">High retention</span>
+        </div>
+      </div>
+      <div class="gap-card">
+        <div class="gap-number">04</div>
+        <div class="gap-icon">🎮</div>
+        <div class="gap-title">Learn-by-Doing Investment Simulator</div>
+        <div class="gap-desc">An AI simulator using real market data that lets users practise investing risk-free. "What if you'd invested $50/week in X for 5 years?" Build confidence before committing real money.</div>
+        <div class="gap-tags">
+          <span class="gap-tag">Freemium</span>
+          <span class="gap-tag">Regulatory tailwind</span>
+          <span class="gap-tag">Engagement loops</span>
+        </div>
+      </div>
+      <div class="gap-card">
+        <div class="gap-number">05</div>
+        <div class="gap-icon">🤝</div>
+        <div class="gap-title">Trust-First Guidance Layer</div>
+        <div class="gap-desc">No hidden affiliates, no commission-driven recommendations. An AI advisor that shows its reasoning, discloses conflicts, and operates on flat-fee pricing. The anti-sales financial guide.</div>
+        <div class="gap-tags">
+          <span class="gap-tag">Trust = moat</span>
+          <span class="gap-tag">Flat-fee</span>
+          <span class="gap-tag">Regulatory safe</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="audience-section">
+    <div class="section-label">Target Audience</div>
+    <h2>Who this is built for</h2>
+    <p class="section-desc">Three segments with distinct needs but a shared pain point — they want to be smart with money but don't trust the tools available.</p>
+    <div class="audience-grid">
+      <div class="audience-card">
+        <div class="audience-emoji">🎓</div>
+        <div class="audience-who">First Jobbers (18–22)</div>
+        <div class="audience-detail">Just got their first super statement and have no idea what it means. HECS is accumulating. They want to start right but don't know where to begin.</div>
+      </div>
+      <div class="audience-card">
+        <div class="audience-emoji">💼</div>
+        <div class="audience-who">Early Career (23–28)</div>
+        <div class="audience-detail">Earning real money for the first time. Thinking about investing, saving for a home, consolidating super. Overwhelmed by options and conflicting advice.</div>
+      </div>
+      <div class="audience-card">
+        <div class="audience-emoji">🏡</div>
+        <div class="audience-who">Pre-Property (28–35)</div>
+        <div class="audience-detail">Actively saving for a deposit. Need to understand FHSSS, compare super funds seriously, optimise every dollar. High intent, high willingness to pay.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="revenue-section">
+    <div class="section-label">Monetisation</div>
+    <h2>Revenue models that align with trust</h2>
+    <p class="section-desc">The business model must reinforce — not undermine — the trust promise. Every revenue stream keeps incentives aligned with the user.</p>
+    <div class="revenue-grid">
+      <div class="rev-card">
+        <div class="rev-label">Primary</div>
+        <div class="rev-title">Subscription / SaaS</div>
+        <div class="rev-desc">$5–15/month for premium features — portfolio tracking, AI guidance, tax optimisation. Free tier for basic super tools to drive acquisition.</div>
+      </div>
+      <div class="rev-card">
+        <div class="rev-label">Secondary</div>
+        <div class="rev-title">Super Fund Referrals</div>
+        <div class="rev-desc">Transparent referral fees from super funds when users switch. Fully disclosed — users see exactly what you earn and why you recommended a fund.</div>
+      </div>
+      <div class="rev-card">
+        <div class="rev-label">Growth</div>
+        <div class="rev-title">B2B / Employer Plans</div>
+        <div class="rev-desc">Sell the platform to employers as a financial wellness benefit. Companies pay per-seat for staff access. Aligns with workplace super obligations.</div>
+      </div>
+      <div class="rev-card">
+        <div class="rev-label">Scale</div>
+        <div class="rev-title">Anonymised Insights</div>
+        <div class="rev-desc">Aggregated, anonymised data on youth financial behaviour sold to super funds, banks, and policymakers. No individual data ever sold.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="roadmap-section">
+    <div class="section-label">Roadmap</div>
+    <h2>From idea to revenue</h2>
+    <p class="section-desc">A practical timeline for getting this to market and generating income.</p>
+    <div class="roadmap-track">
+      <div class="roadmap-step">
+        <div class="rm-timeline">Month 1–2</div>
+        <div class="rm-title">Super Comparison MVP</div>
+        <div class="rm-desc">Launch with one sharp feature: compare your super fund's performance and fees against alternatives. Free tool. Start capturing users and validating demand.</div>
+      </div>
+      <div class="roadmap-step">
+        <div class="rm-timeline">Month 3–4</div>
+        <div class="rm-title">AI Guidance Layer</div>
+        <div class="rm-desc">Add personalised recommendations — consolidate accounts, switch funds, use FHSSS. Introduce freemium subscription tier. First revenue.</div>
+      </div>
+      <div class="roadmap-step">
+        <div class="rm-timeline">Month 5–8</div>
+        <div class="rm-title">Financial Dashboard</div>
+        <div class="rm-desc">Expand to HECS tracking, tax deadlines, and savings goals. Integrate with bank feeds where possible. Build daily habit and retention.</div>
+      </div>
+      <div class="roadmap-step">
+        <div class="rm-timeline">Month 9–12</div>
+        <div class="rm-title">B2B & Scale</div>
+        <div class="rm-desc">Launch employer plans. Pitch super funds on referral partnerships. Explore investment simulator as premium feature. Target profitability.</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p><span class="tag">FinPath</span> — Venture Concept · Draft · April 2026</p>
+  </footer>
+
+</div>
+
+</body>
+</html>
